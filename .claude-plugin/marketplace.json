@@ -1,0 +1,11 @@
+{
+  "name": "evolve",
+  "owner": { "name": "Digital Boutique, LLC" },
+  "plugins": [
+    {
+      "name": "evolve",
+      "source": "./",
+      "description": "Local self-improvement loop for AI agents."
+    }
+  ]
+}

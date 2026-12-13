@@ -1,0 +1,6 @@
+{
+  "name": "evolve",
+  "version": "0.1.0",
+  "description": "Mines recent Claude Code and Codex sessions locally and proposes rules, skills and automations for approval.",
+  "author": { "name": "Digital Boutique, LLC" }
+}

@@ -1,0 +1,125 @@
+# evolve config. Copy to ~/.evolve/config.yaml and edit.
+# Nothing machine-, account- or path-specific is hardcoded in the scripts; it all lives here.
+
+# Which machine this config file is running on. Leave unset to match by `hostname` below.
+# this_machine: studio-m3
+
+machines:
+  studio-m3:
+    primary: true                 # only the primary runs detect + report (Phase 2+)
+    hostname: my-mac      # `scutil --get ComputerName` or `hostname -s`
+    home: /Users/you         # used to expand ~ in project_globs for this machine
+    ssh_host: null                # null = this is the local machine
+    sources:
+      # agent: claude | codex. path: a CLAUDE_CONFIG_DIR or CODEX_HOME. account: the wall it belongs to.
+      - { agent: claude, path: ~/.claude, account: ana }
+      - { agent: claude, path: ~/.claude-work, account: shared }
+      - { agent: codex, path: ~/.codex, account: ana }
+      - { agent: codex, path: ~/.codex-2, account: acme }
+
+  studio-m4:
+    hostname: other-mac
+    home: /Users/you
+    ssh_host: studio-m4           # a Host from ~/.ssh/config, reachable over the LAN, key auth
+    sources:
+      - { agent: claude, path: ~/.claude, account: ana }
+      - { agent: codex, path: ~/.codex, account: ana }
+
+  # Windows / Lenovo machines are out of scope for v1. `os: windows` makes ingest skip them.
+  # lenovo:
+  #   os: windows
+  #   ssh_host: lenovo
+
+accounts:
+  # The account ID each agent writes into its transcripts. This beats the config dir when they
+  # disagree, because several Claude config dirs can share one symlinked projects/ folder.
+  # Find them with: scripts/ingest.py --discover-ids
+  ana:
+    claude_account_uuids: []
+    codex_account_ids: []
+  shared:                         # a login you share with a collaborator
+    claude_account_uuids: []
+  acme:                          # a client's login
+    claude_account_uuids: []
+    codex_account_ids: []
+
+# Sessions that aren't your agents' work. All keys in a rule must match. Skipped sessions are
+# counted in the run summary and never written.
+skip:
+  - { cwd_glob: "*/observer-sessions*" }                        # claude-mem's observer (Claude and Codex)
+  - { agent: codex, zero_tokens: true, text_marker: "[external_agent_tool_call" }  # Codex Desktop mirrors of Claude sessions
+
+# Fallback: map sessions by machine + working directory when nothing above matched.
+project_globs:
+  - { machine: "*", path: "~/Code/acme-*", account: acme }
+
+# Emails and phone numbers on these lists survive redaction. Everything else becomes [EMAIL]/[PHONE].
+allowlist:
+  emails: []
+  email_domains: []
+  phones: []
+
+paths:
+  global_md: ~/GLOBAL.md      # canonical home for cross-agent rules (Phase 2+)
+  hot_folder: ~/Code/HOT to run          # build-prompt queue (Phase 4)
+  inbox: ~/Code/evolve/inbox             # claude.ai exports: inbox/<account>/conversations.json or .zip
+
+window:
+  first_run_days: 4
+  max_days: 30
+
+idle_gap_minutes: 10             # gaps longer than this are removed from active_duration_s
+
+# --- Later phases (not read by Phase 1) ---
+label_budget_usd: 5.00
+task_types: [build_feature, fix_bug, deploy, refactor, research, content, ops, data, config]
+email:
+  # transport: smtp (smtp_host/smtp_user below, password in the Keychain item keychain_service),
+  #            mail_app (macOS Mail sends with the account already signed in there; no password stored), or none
+  transport: none
+  from: null                      # mail_app: leave null to use Mail's default account
+  to: []
+  smtp_host: null
+  smtp_port: 587
+  smtp_user: null
+  keychain_service: evolve-smtp   # password lives in macOS Keychain, never in this file
+
+# Phase 3: report.py. Ranking: hours/week = occurrences/week × median minutes lost per occurrence × confidence.
+report:
+  model: sonnet                   # drafts the proposals; one claude -p call per account, redacted input only
+  effort: medium
+  budget_usd: 2.00                # per ingest run, across every report.py invocation on it
+  max_items: 15                   # drafted items per account
+  max_per_section: 4              # so one kind of finding can't fill the report
+  weak_confidence: 0.4            # below this an item goes to the weak-signals appendix
+  cap_minutes: 15                 # one measured occurrence never counts for more than this
+  time_sink_cap_minutes: 60       # minutes past the 90th percentile one long session can count for
+  default_minutes: { correction: 5, revert: 5, repeated_context: 2, repeat_prompt: 1, violation: 5 }  # when not measurable
+  claude_md: ~/.claude/CLAUDE.md  # target for Claude-only rules that span projects
+  skills_dir: ~/.claude/skills    # where new skills are proposed
+  acronyms: {}                    # extra acronyms to spell out on first use, e.g. { DSM: DiskStation Manager }
+
+# Phase 4: apply.py. Every write shows its diff first and needs a per-item confirm.
+apply:
+  model: sonnet                   # writes build prompts, skill test prompts and revised descriptions
+  test_model: sonnet              # runs the 3 isolated skill tests
+  budget_usd: 2.00                # per apply.py invocation
+  claude_config_dir: null        # the Claude login claude -p uses (launchd has no shell to set it)
+
+# Phase 5: pipeline.py (launchd com.dbai.evolve) and hot_reminder.py (com.dbai.evolve.hot-reminder, daily 04:00).
+schedule:
+  days: [Mon, Thu]
+  time: "06:12"                   # local time
+  pull: true                      # rsync from the other machines first
+  label_per_account: 40
+  claude_config_dir: null       # the Claude login the scheduled claude -p calls use
+notify:
+  dialog: true                    # osascript notifications can't be clicked: also show a dialog with an Open button
+                                  # (not needed if terminal-notifier is installed)
+
+# Dashboard: dashboard.py over the local database (evolve_db.py). Both read only ~/.evolve.
+dashboard:
+  port: 0                         # 0 = a random free port; the URL always carries a per-run token
+value:
+  hourly_rate_usd: null           # what an hour of your time is worth; turns hours a week into dollars. null = hours only
+# paths.db: ~/.evolve/evolve.db   # where the database lives (rebuilt from the files at any time)

@@ -1,0 +1,5 @@
+{"id":"cccccccc-0000-4000-8000-000000000001","timestamp":"{{T:30}}","instructions":"legacy instructions"}
+{"type":"message","role":"user","content":[{"type":"input_text","text":"LEGACY_MARKER list files, password {{DB_PASSWORD}}"}]}
+{"type":"function_call","name":"shell","arguments":"{\"command\":[\"bash\",\"-lc\",\"ls\"]}","call_id":"lc1"}
+{"type":"function_call_output","call_id":"lc1","output":"{\"output\":\"a b c\",\"metadata\":{\"exit_code\":0}}"}
+{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Listed."}]}

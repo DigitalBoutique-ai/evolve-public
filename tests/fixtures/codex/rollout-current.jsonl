@@ -1,0 +1,13 @@
+{"timestamp":"{{T:0}}","type":"session_meta","payload":{"id":"bbbbbbbb-0000-4000-8000-000000000001","creator_account_id":"acct-codex-test-1","timestamp":"{{T:0}}","cwd":"/Users/test/Code/codex-app","originator":"codex_exec","cli_version":"0.99.0","source":"exec","thread_source":"user","git":{"branch":"feature/x"}}}
+{"timestamp":"{{T:0}}","type":"turn_context","payload":{"cwd":"/Users/test/Code/codex-app","model":"gpt-x"}}
+{"timestamp":"{{T:0}}","type":"response_item","payload":{"type":"message","role":"developer","content":[{"type":"input_text","text":"developer instructions"}]}}
+{"timestamp":"{{T:0}}","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>ENV_CONTEXT_MARKER</environment_context>"}]}}
+{"timestamp":"{{T:1}}","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Fix the build. My key is {{ANTHROPIC_KEY}}"}]}}
+{"timestamp":"{{T:2}}","type":"response_item","payload":{"type":"custom_tool_call","call_id":"call_1","name":"exec","input":"npm run build -- --token {{NEON_KEY}}","status":"completed"}}
+{"timestamp":"{{T:3}}","type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"call_1","output":[{"type":"text","text":"{\"exit_code\":2,\"stdout\":\"\",\"stderr\":\"build failed\"}"}]}}
+{"timestamp":"{{T:4}}","type":"response_item","payload":{"type":"function_call","call_id":"call_2","name":"exec_command","arguments":"{\"cmd\":\"git status\"}"}}
+{"timestamp":"{{T:4}}","type":"response_item","payload":{"type":"function_call_output","call_id":"call_2","output":"Process exited with code 0\nclean"}}
+{"timestamp":"{{T:5}}","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Build fixed."}]}}
+{"timestamp":"{{T:5}}","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":5000,"cached_input_tokens":4000,"output_tokens":300,"total_tokens":5300}}}}
+{"timestamp":"{{T:5}}","type":"brand_new_codex_type","payload":{}}
+garbage line

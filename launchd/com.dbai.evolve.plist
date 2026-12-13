@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template. scripts/schedule.py install fills the __PLACEHOLDERS__ and the calendar from ~/.evolve/config.yaml
+     (schedule.days, schedule.time) and installs it to ~/Library/LaunchAgents after showing the diff. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dbai.evolve</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>__UV__</string>
+        <string>run</string>
+        <string>--project</string>
+        <string>__REPO__</string>
+        <string>python</string>
+        <string>__REPO__/scripts/pipeline.py</string>
+        <string>--if-due</string>
+    </array>
+    <!-- Monday and Thursday 06:12 local time. launchd runs a slot missed during sleep on wake; RunAtLoad plus
+         pipeline.py's missed-run check in ~/.evolve/schedule-state.json catch slots missed while the Mac was off. -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>12</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>12</integer></dict>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__PATH__</string>
+        <key>CLAUDE_CONFIG_DIR</key>
+        <string>__CLAUDE_CONFIG_DIR__</string>
+        <key>HOME</key>
+        <string>__HOME__</string>
+    </dict>
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+    <key>StandardOutPath</key>
+    <string>__HOME__/.evolve/logs/launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/.evolve/logs/launchd.err.log</string>
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>

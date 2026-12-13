@@ -1,0 +1,2 @@
+{"type":"user","sessionId":"aaaaaaaa-0000-4000-8000-000000000003","cwd":"/Users/test/Code/acme-site/web","timestamp":"{{T:20}}","message":{"role":"user","content":"ACME_MARKER fix the hero section"}}
+{"type":"assistant","sessionId":"aaaaaaaa-0000-4000-8000-000000000003","timestamp":"{{T:21}}","message":{"id":"msg_g1","role":"assistant","content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":3,"output_tokens":1}}}

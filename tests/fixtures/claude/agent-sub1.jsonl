@@ -1,0 +1,1 @@
+{"type":"user","isSidechain":true,"sessionId":"aaaaaaaa-0000-4000-8000-000000000001","timestamp":"{{T:4}}","message":{"role":"user","content":"AGENT_FILE_MARKER {{OPENAI_KEY}}"}}

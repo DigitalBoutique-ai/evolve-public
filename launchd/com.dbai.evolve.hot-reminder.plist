@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template, installed by scripts/schedule.py install. Every day at 04:00 local time: remind about evolve build
+     prompts in the HOT queue that haven't been run. Quiet when there are none. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dbai.evolve.hot-reminder</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>__UV__</string>
+        <string>run</string>
+        <string>--project</string>
+        <string>__REPO__</string>
+        <string>python</string>
+        <string>__REPO__/scripts/hot_reminder.py</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict><key>Hour</key><integer>4</integer><key>Minute</key><integer>0</integer></dict>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__PATH__</string>
+        <key>HOME</key>
+        <string>__HOME__</string>
+    </dict>
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+    <key>StandardOutPath</key>
+    <string>__HOME__/.evolve/logs/hot-reminder.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/.evolve/logs/hot-reminder.log</string>
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>

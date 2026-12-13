@@ -1,0 +1,2 @@
+{"type":"user","sessionId":"aaaaaaaa-0000-4000-8000-000000000002","cwd":"/Users/test/elsewhere","timestamp":"{{T:10}}","message":{"role":"user","content":"UNKNOWN_ACCOUNT_MARKER hello"}}
+{"type":"assistant","sessionId":"aaaaaaaa-0000-4000-8000-000000000002","timestamp":"{{T:11}}","message":{"id":"msg_u1","role":"assistant","content":[{"type":"text","text":"hi"}],"usage":{"input_tokens":3,"output_tokens":1}}}
