@@ -28,6 +28,10 @@ revert, a scheduled run with notification and email, and a local dashboard all w
 
 ## Install
 
+Download the latest release
+([evolve.zip](https://github.com/DigitalBoutique-ai/evolve-public/releases/latest/download/evolve.zip)) and unzip it
+to `~/Code/evolve`, or clone it:
+
 ```bash
 git clone https://github.com/DigitalBoutique-ai/evolve-public.git ~/Code/evolve
 cd ~/Code/evolve && uv sync
@@ -312,11 +316,11 @@ rm -rf ~/.evolve
 
 ## License
 
-Not chosen yet. Until a license file is added, all rights are reserved by Digital Boutique, LLC.
+MIT. See `LICENSE`.
 
 ## Source & origin
 
-- **Repo:** https://github.com/DigitalBoutique-ai/evolve-public (this public copy; not created yet). Development happens in a private
+- **Repo:** https://github.com/DigitalBoutique-ai/evolve-public (this public copy). Development happens in a private
   working repo; each release is exported from it with its notes and personal examples removed.
 - **Origin machine:** not published.
 - **Local path:** not published.
