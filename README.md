@@ -19,34 +19,83 @@ revert, a scheduled run with notification and email, and a local dashboard all w
 ## Guarantees
 
 - **Local only.** Nothing leaves the machine except `claude -p` calls on redacted text (labelling, drafting,
-  skill tests), the summary email (titles and hours only), and `ssh`/`rsync` to your own machines over the LAN. The report server binds to 127.0.0.1 only.
-- **Redact first.** Raw session text is never written to `~/.evolve/`. Files pulled from other machines sit in
-  `~/.evolve/raw/<machine>/` only until they're parsed, and are deleted straight after, even on failure.
+  skill tests), the summary email if you turn it on (titles and hours only), and `ssh`/`rsync` to your own machines over the LAN. The report server binds to 127.0.0.1 only.
+- **Redact first.** Every session is redacted as it's read, before it's stored, ranked or sent to a model. Raw files
+  from your other Macs are held in `~/.evolve/raw/<machine>/` only until they're read, then deleted, even on failure.
+  Everything evolve keeps is redacted.
 - **Accounts are walls.** Every record carries one `account`. Sessions that can't be attributed are stored as
   metadata only (`account: unknown`, no turns) and are never mined.
 - `--dry-run` on every script.
 
 ## Install
 
-Download the latest release
-([evolve.zip](https://github.com/DigitalBoutique-ai/evolve-public/releases/latest/download/evolve.zip)) and unzip it
-to `~/Code/evolve`, or clone it:
+1. Download the latest release
+   ([evolve.zip](https://github.com/DigitalBoutique-ai/evolve-public/releases/latest/download/evolve.zip)) and unzip it
+   to `~/Code/evolve`, or clone it with
+   `git clone https://github.com/DigitalBoutique-ai/evolve-public.git ~/Code/evolve`. Then:
+
+   ```bash
+   cd ~/Code/evolve
+   uv sync
+   mkdir -p ~/.evolve
+   cp config.example.yaml ~/.evolve/config.yaml
+   ```
+
+2. Set your Mac's name, home folder, session folders and accounts:
+
+   ```bash
+   open -e ~/.evolve/config.yaml
+   ```
+
+   For one Mac and one Claude login, replace everything in the file with this. Set `hostname` to what
+   `scutil --get ComputerName` prints and `home` to your home folder. `me` is only a label. Keep the budgets: without
+   `label_budget_usd` the labelling budget is 0 and that stage is skipped.
+
+   ```yaml
+   machines:
+     my-mac:
+       primary: true
+       hostname: "Your Mac's name"
+       home: /Users/you
+       sources:
+         - { agent: claude, path: ~/.claude, account: me }
+
+   accounts:
+     me: {}
+
+   label_budget_usd: 5.00
+   report:
+     budget_usd: 2.00
+   ```
+
+3. Preview. This shows what evolve would read and how it redacts it, and writes nothing:
+
+   ```bash
+   uv run python scripts/ingest.py --dry-run --sample 3
+   ```
+
+4. Build your first report. This uses your Claude account without asking first, within the budgets in your config ($5
+   for labelling and $2 for drafting):
+
+   ```bash
+   uv run python scripts/pipeline.py --force --no-pull --skip-email
+   ```
+
+5. In Claude Code, run these one at a time. The last one opens the report with working Accept / Reject / Later buttons:
+
+   ```
+   /plugin marketplace add ~/Code/evolve
+   /plugin install evolve@evolve
+   /evolve:improve-system
+   ```
+
+Optional: run it twice a week. The first command shows what would be installed, the second turns it on. Email stays off
+until you set `email.transport`.
 
 ```bash
-git clone https://github.com/DigitalBoutique-ai/evolve-public.git ~/Code/evolve
-cd ~/Code/evolve && uv sync
-mkdir -p ~/.evolve && cp config.example.yaml ~/.evolve/config.yaml   # then edit it
+uv run python scripts/schedule.py install --dry-run
+uv run python scripts/schedule.py install --yes
 ```
-
-Then in Claude Code:
-
-```bash
-/plugin marketplace add ~/Code/evolve
-/plugin install evolve@evolve
-```
-
-Start with `uv run python scripts/ingest.py --dry-run --sample 3`: it shows what evolve would read and how it
-redacts it, and writes nothing.
 
 ## Run
 
